@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Standings · Weekly Trivia</title>
+  <meta name="description" content="A weekly ten-question trivia round in the style of a pub identification round, with a new theme every Monday.">
+  <meta property="og:title" content="Weekly Trivia">
+  <meta property="og:description" content="Ten questions, one theme, new every Monday.">
+  <meta name="theme-color" content="#F6F3EC">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/trivia/trivia.css">
+</head>
+<body data-view="standings">
+
+<header class="topbar">
+  <a class="wordmark" href="/trivia/">Weekly Trivia</a>
+</header>
+
+<main class="tv-main">
+  <section class="tv-intro">
+    <h1>Standings</h1>
+    <p>Everyone who played each week's round, ranked by score. Ties share a place.</p>
+    <nav class="tv-tabs" aria-label="Weekly Trivia"><a href="/trivia/">This week</a><a href="/trivia/standings/" aria-current="page">Standings</a><a href="/trivia/archive/">Archive</a><a href="/trivia/#how">How it works</a></nav>
+  </section>
+  <div id="app" aria-live="polite"><div class="tv-card"><p class="tv-fine">Loading…</p></div></div>
+</main>
+
+<footer class="footer">
+  <p class="fine">Built with <a href="https://github.com/boilermike1/weekly-trivia-public" rel="noopener">weekly-trivia-public</a>.</p>
+</footer>
+
+<script src="/trivia/trivia.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" async defer></script>
+</body>
+</html>

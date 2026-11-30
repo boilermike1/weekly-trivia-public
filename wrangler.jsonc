@@ -1,0 +1,44 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "weekly-trivia",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-12",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    // Only these paths reach the Worker; everything else is served as static files.
+    "run_worker_first": ["/api/*", "/admin", "/admin/*"]
+  },
+  "vars": {
+    // Shown on the standings as "<HOST_NAME> (host)", and blocked as a visitor display name.
+    "HOST_NAME": "Host",
+    // Week boundaries and the Monday publish follow this time zone.
+    "TIMEZONE": "America/Chicago",
+    // Daily cap on Haiku grading spend, practice plays per visitor per day, entries per network
+    // per week, and the clock.
+    "TRIVIA_DAILY_BUDGET_USD": "1",
+    "TRIVIA_PRACTICE_DAILY_LIMIT": "5",
+    "TRIVIA_ENTRIES_PER_NETWORK": "3",
+    "TRIVIA_TIME_LIMIT_SECONDS": "600",
+    // Fill these in at launch (see README). The site key below is Cloudflare's always-pass
+    // test key, fine for local development only. ACCESS_* are the Cloudflare Access team
+    // domain and the application audience tag for /admin.
+    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": ""
+  },
+  // Monday 05:05 and 06:05 UTC. With TIMEZONE = America/Chicago one of them is 12:05 a.m.
+  // local time; the Worker acts only once Monday has started there, so the other is a no-op.
+  // Adjust both for your time zone.
+  "triggers": { "crons": ["5 5 * * 1", "5 6 * * 1"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "weekly-trivia",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+/* Base styles for Weekly Trivia (colors, type, top bar, buttons, footer). trivia.css holds the rest. */
+:root {
+  --bg: #F6F3EC;
+  --ink: #1C2430;
+  --ink-2: #4A5361;
+  --ink-3: #7A8290;
+  --line: rgba(28, 36, 48, 0.12);
+  --tile: #FFFFFF;
+  --navy: #1F3A5F;
+  --navy-ink: #FFFFFF;
+  --navy-ink-2: #C9D6E8;
+  --sand: #F3DFC1;
+  --sand-ink: #5C3A0E;
+  --sage: #D4E7D9;
+  --sage-ink: #1F4D2E;
+  --lilac: #E7E0F6;
+  --lilac-ink: #3E2A6E;
+  --stone: #ECE8DF;
+  --accent: #C2562B;
+  --map-land: #E3DDD0;
+  --map-visited: #E9A15B;
+  --pin: #C2562B;
+  --radius: 22px;
+  --font-display: "Source Serif 4", Georgia, serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12161D;
+    --ink: #ECEEF2;
+    --ink-2: #B4BBC6;
+    --ink-3: #8790A0;
+    --line: rgba(236, 238, 242, 0.12);
+    --tile: #1B212B;
+    --navy: #2A4C78;
+    --sand: #3A2E1E;
+    --sand-ink: #F3D3A3;
+    --sage: #1F3328;
+    --sage-ink: #BFE2C9;
+    --lilac: #2C2640;
+    --lilac-ink: #D9CCF7;
+    --stone: #222831;
+    --accent: #F08A5D;
+    --map-land: #2E3542;
+    --map-visited: #C7783A;
+    --pin: #F08A5D;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12161D; --ink: #ECEEF2; --ink-2: #B4BBC6; --ink-3: #8790A0;
+  --line: rgba(236, 238, 242, 0.12); --tile: #1B212B; --navy: #2A4C78;
+  --sand: #3A2E1E; --sand-ink: #F3D3A3; --sage: #1F3328; --sage-ink: #BFE2C9;
+  --lilac: #2C2640; --lilac-ink: #D9CCF7; --stone: #222831; --accent: #F08A5D;
+  --map-land: #2E3542; --map-visited: #C7783A; --pin: #F08A5D;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; line-height: 1.15; margin: 0; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  max-width: 1180px; margin: 0 auto; padding: 18px 24px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+}
+.wordmark { font-family: var(--font-display); font-size: 22px; text-decoration: none; font-weight: 600; }
+.topbar nav { display: flex; gap: 22px; }
+.topbar nav a { text-decoration: none; font-size: 14px; color: var(--ink-2); }
+.topbar nav a:hover { color: var(--ink); }
+.topbar nav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
+
+main { max-width: 1180px; margin: 0 auto; padding: 8px 24px 40px; }
+
+
+.tile-label {
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+  margin: 0 0 10px; opacity: .75;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
+  margin-top: auto;
+  padding: 11px 18px; border-radius: 999px;
+  background: var(--accent); color: #fff; text-decoration: none; font-weight: 500; font-size: 15px;
+  transition: filter .15s ease;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn .icon { width: 17px; height: 17px; flex-shrink: 0; }
+
+.section-title { font-size: clamp(30px, 4vw, 42px); margin-bottom: 18px; }
+
+.footer { max-width: 1180px; margin: 40px auto 0; padding: 40px 24px 60px; border-top: 1px solid var(--line); color: var(--ink-2); }
+.footer a { color: var(--accent); }
+.fine { font-size: 13px; color: var(--ink-3); }
+
+@media (max-width: 600px) {
+  .topbar { padding: 14px 16px; }
+  main { padding: 4px 16px 32px; }
+  .footer { padding: 32px 16px 48px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

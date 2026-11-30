@@ -1,0 +1,7 @@
+# Copy to .dev.vars for local development (never commit .dev.vars).
+ANTHROPIC_API_KEY=sk-ant-...
+VISITOR_SALT=any-long-random-string
+# Cloudflare's always-pass Turnstile test secret, for local use only.
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+# Lets you open /admin/trivia/ locally without Cloudflare Access. Ignored once ACCESS_* are set.
+ADMIN_LOCAL_BYPASS=1

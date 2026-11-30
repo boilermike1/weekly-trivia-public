@@ -1,0 +1,67 @@
+/* Weekly Trivia. Builds on /styles.css tokens. */
+[hidden] { display: none !important; }
+.tv-main { max-width: 820px; }
+.tv-intro { padding: 40px 0 8px; }
+.tv-intro h1 { font-size: clamp(36px, 5vw, 54px); margin-bottom: 14px; }
+.tv-intro p { color: var(--ink-2); max-width: 40em; }
+.tv-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
+.tv-tabs a { font-size: 14px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--tile); color: var(--ink); text-decoration: none; }
+.tv-tabs a[aria-current="page"] { background: var(--navy); color: #fff; border-color: transparent; }
+
+.tv-card { background: var(--tile); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px 28px; margin-top: 22px; }
+.tv-week { font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin: 0 0 8px; }
+.tv-theme { font-family: var(--font-display); font-size: 20px; line-height: 1.45; margin: 0 0 6px; }
+.tv-eg { font-family: var(--font-display); font-style: italic; color: var(--ink-2); margin: 0 0 8px; }
+.tv-qs { list-style: none; padding: 0; margin: 8px 0 0; counter-reset: q; }
+.tv-qs li { border-top: 1px solid var(--line); padding: 14px 0; }
+.tv-qs .clue { font-family: var(--font-display); font-size: 17px; line-height: 1.45; margin: 0 0 8px; }
+.tv-qs .clue b { font-family: var(--font-mono); font-size: 13px; font-weight: 500; color: var(--ink-3); margin-right: 6px; }
+.tv-card input[type=text] {
+  width: 100%; box-sizing: border-box; font: inherit; font-size: 17px; color: var(--ink);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px;
+}
+.tv-card input[type=text]:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tv-name { margin: 16px 0 4px; }
+.tv-name label { display: block; font-size: 14px; color: var(--ink-2); margin-bottom: 6px; }
+.tv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+.tv-card .btn { margin-top: 0; border: 0; cursor: pointer; font-family: var(--font-body); }
+.tv-card .btn:disabled { opacity: .55; cursor: default; }
+.btn-quiet { background: var(--stone); color: var(--ink); }
+.tv-fine { font-size: 13px; color: var(--ink-3); margin: 10px 0 0; }
+.tv-msg { font-size: 15px; color: var(--accent); min-height: 1.4em; margin: 10px 0 0; }
+.tv-turnstile { margin-top: 14px; }
+.tv-turnstile:empty { display: none; }
+
+.tv-score { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.tv-score b { font-family: var(--font-display); font-size: 54px; line-height: 1; }
+.tv-score span { font-size: 17px; color: var(--ink-2); }
+.tv-mark { font-weight: 600; margin-left: 4px; }
+.tv-mark.ok { color: var(--sage-ink); }
+.tv-mark.no { color: var(--accent); }
+.tv-answer { font-size: 15px; margin: 2px 0 0; }
+.tv-answer .yours { color: var(--ink-3); }
+
+.tv-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 16px; }
+.tv-table th { text-align: left; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); font-weight: 500; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.tv-table td { padding: 9px 8px; border-bottom: 1px solid var(--line); }
+.tv-table td.num { font-family: var(--font-mono); width: 3.5em; }
+.tv-table tr.host td { font-weight: 600; }
+.tv-select { font: inherit; font-size: 15px; padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.tv-list { list-style: none; padding: 0; margin: 6px 0 0; }
+.tv-list li { border-top: 1px solid var(--line); padding: 12px 0; }
+.tv-list a { font-weight: 600; }
+.tv-list p { margin: 4px 0 0; color: var(--ink-2); font-size: 15px; }
+.tv-credit { font-size: 14px; color: var(--ink-3); }
+
+@media (max-width: 560px) {
+  .tv-card { padding: 20px 18px; }
+}
+
+/* 10-minute clock: sticks to the top of the screen while answering. */
+.tv-clock {
+  position: sticky; top: 8px; z-index: 5; float: right; margin: -6px -8px 0 12px;
+  font-family: var(--font-mono); font-size: 15px; font-weight: 500;
+  background: var(--navy); color: #fff; border-radius: 999px; padding: 6px 14px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .15);
+}
+.tv-clock.low { background: var(--accent); }

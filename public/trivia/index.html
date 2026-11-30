@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weekly Trivia</title>
+  <meta name="description" content="A weekly ten-question trivia round in the style of a pub identification round, with a new theme every Monday.">
+  <meta property="og:title" content="Weekly Trivia">
+  <meta property="og:description" content="Ten questions, one theme, new every Monday.">
+  <meta name="theme-color" content="#F6F3EC">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/trivia/trivia.css">
+</head>
+<body data-view="play">
+
+<header class="topbar">
+  <a class="wordmark" href="/trivia/">Weekly Trivia</a>
+</header>
+
+<main class="tv-main">
+  <section class="tv-intro">
+    <h1>Weekly Trivia</h1>
+    <p>A new round of ten trivia clues goes up every Monday, modeled on the identification round at a pub trivia night. Every answer fits the week's theme, and you have ten minutes once you press Start. How it works is explained below.</p>
+    <nav class="tv-tabs" aria-label="Weekly Trivia"><a href="/trivia/" aria-current="page">This week</a><a href="/trivia/standings/">Standings</a><a href="/trivia/archive/">Archive</a><a href="#how">How it works</a></nav>
+  </section>
+  <div id="app" aria-live="polite"><div class="tv-card"><p class="tv-fine">Loading…</p></div></div>
+
+  <section class="tv-card" id="how">
+    <h2 class="section-title">How it works</h2>
+    <p><strong>The format.</strong> Each round has ten clues, and every answer fits that week's theme: a word the answer has to contain, a set of initials, or a pattern such as two words that begin with the same three letters. The theme is usually the most useful clue on the sheet, so when a question looks impossible, it often helps to start from the theme and work backward.</p>
+    <p><strong>The clock.</strong> You have ten minutes once you press Start, which is roughly the pace of a round at the bar. Whatever you have typed is submitted automatically when time runs out, so it is worth putting down a guess on everything.</p>
+    <p><strong>Scoring.</strong> Claude Haiku grades the typed answers the way a fair host would. It forgives spelling mistakes and a missing "the," but people need their full name, and an answer that doesn't fit the theme doesn't count. You'll see your score and your rank right away, but the answers stay hidden until the following Monday just after midnight, when the next round goes up and this one moves to the archive.</p>
+    <p><strong>Standings and the archive.</strong> The <a href="/trivia/standings/">standings</a> list everyone who played each week, ranked by score, with ties sharing a place. The host's score is on there as well, from playing each round blind before approving it. Past rounds stay in the <a href="/trivia/archive/">archive</a> with their answers, and you can still play them for practice with the same clock, although practice scores don't count toward the standings.</p>
+    <p><strong>How the rounds are made.</strong> Claude drafts each round from a style guide and checks every fact with a web search. The host then plays the round without seeing the answers, which is a fairly good test of whether it is fair and fun, and fixes or swaps anything that misses before it goes live.</p>
+    <p><strong>Entries.</strong> It's one entry per person each week. The site allows up to three entries from the same network, so a household or a table at the bar can each play, and it keeps your answers, the name you enter and a scrambled version of your IP address for that purpose, not the address itself.</p>
+  </section>
+</main>
+
+<footer class="footer">
+  <p class="fine">Built with <a href="https://github.com/boilermike1/weekly-trivia-public" rel="noopener">weekly-trivia-public</a>.</p>
+</footer>
+
+<script src="/trivia/trivia.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad" async defer></script>
+</body>
+</html>

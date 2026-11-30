@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Weekly Trivia Admin</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    main { max-width: 820px; }
+    h1 { font-size: 32px; margin: 24px 0 6px; }
+    .back { font-size: 14px; }
+    .rounds { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 22px; }
+    .rounds button, .btn {
+      font: inherit; font-size: 14px; cursor: pointer; border: 1px solid var(--line);
+      background: var(--tile); color: var(--ink); border-radius: 999px; padding: 7px 14px;
+    }
+    .rounds button[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: transparent; }
+    .btn.primary { background: var(--navy); color: #fff; border-color: transparent; }
+    .btn.warn { color: var(--accent); }
+    .btn:disabled { opacity: .5; cursor: default; }
+    .pill { display: inline-block; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; border-radius: 999px; padding: 1px 8px; background: var(--stone); vertical-align: middle; }
+    .pill.scheduled, .pill.live { background: var(--sage); color: var(--sage-ink); }
+    .pill.rejected { background: var(--sand); color: var(--sand-ink); }
+    .sheet { background: var(--tile); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; }
+    .theme { font-family: var(--font-display); font-size: 19px; line-height: 1.45; margin: 6px 0 4px; }
+    .eg { font-family: var(--font-display); font-style: italic; color: var(--ink-2); margin: 0 0 14px; }
+    ol.qs { padding-left: 0; list-style: none; margin: 0; }
+    ol.qs > li { border-top: 1px solid var(--line); padding: 14px 0; }
+    .num { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); }
+    .clue { font-family: var(--font-display); font-size: 17px; line-height: 1.45; margin: 2px 0 8px; }
+    input[type=text], textarea {
+      width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 9px 11px;
+      border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink);
+    }
+    textarea { min-height: 64px; resize: vertical; font-family: var(--font-display); }
+    label.f { display: block; font-size: 12px; color: var(--ink-3); margin: 8px 0 3px; font-family: var(--font-mono); text-transform: uppercase; letter-spacing: .04em; }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
+    .score { font-family: var(--font-display); font-size: 28px; font-weight: 600; }
+    .mine { margin-top: 8px; font-size: 15px; }
+    .ok { color: var(--sage-ink); font-weight: 600; }
+    .no { color: var(--accent); font-weight: 600; }
+    .meta { font-size: 13px; color: var(--ink-3); margin-top: 6px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    .row select { font: inherit; font-size: 14px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--tile); color: var(--ink); }
+    .msg { font-size: 14px; color: var(--ink-2); min-height: 1.4em; }
+    h2 { font-size: 20px; margin: 28px 0 8px; }
+    .summary { font-size: 14px; color: var(--ink-2); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Weekly Trivia · Admin</h1>
+  <a class="back" href="/trivia/">Public site</a>
+  <div class="rounds" id="rounds"></div>
+  <p class="summary">Approved rounds go live automatically just after midnight on Monday.
+    <button class="btn" type="button" id="publish">Publish due round now</button> <span class="msg" id="pubmsg"></span></p>
+  <div id="view"><p class="msg">Loading…</p></div>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const weekLabel = (w) => new Date(w + "T12:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  let current = new URLSearchParams(location.search).get("id");
+  let data = null;
+
+  async function api(path, body) {
+    const res = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || `HTTP ${res.status}`);
+    return out;
+  }
+
+  async function loadList() {
+    let rounds;
+    try { rounds = (await api("/api/admin/trivia/rounds")).rounds; }
+    catch (e) { $("view").innerHTML = `<p class="msg">Couldn't load rounds: ${esc(e.message)}</p>`; return; }
+    if (!rounds.length) { $("view").innerHTML = `<p class="msg">No rounds yet. The Thursday task drafts one each week.</p>`; $("rounds").innerHTML = ""; return; }
+    if (!current || !rounds.some((r) => r.id === current)) current = (rounds.find((r) => r.status === "draft") || rounds[0]).id;
+    $("rounds").innerHTML = rounds.map((r) => `<button data-id="${r.id}" aria-pressed="${r.id === current}">
+      ${esc(weekLabel(r.week_of))} <span class="pill ${esc(r.status)}">${esc(r.status)}</span>${r.my_score != null ? ` ${r.my_score}/10` : ""}</button>`).join("");
+    await loadRound();
+  }
+
+  async function loadRound() {
+    history.replaceState(null, "", `?id=${current}`);
+    try { data = await api(`/api/admin/trivia/rounds/${current}`); }
+    catch (e) { $("view").innerHTML = `<p class="msg">${esc(e.message)}</p>`; return; }
+    data.mode === "blind" ? renderBlind() : renderReview();
+  }
+
+  function head(r) {
+    return `<p class="num">Week of ${esc(weekLabel(r.week_of))} · <span class="pill ${esc(r.status)}">${esc(r.status)}</span></p>
+      <p class="theme">${esc(r.theme_line)}</p>${r.example ? `<p class="eg">E.g. ${esc(r.example)}</p>` : ""}`;
+  }
+
+  // ---------- blind play ----------
+  function renderBlind() {
+    const { round, questions } = data;
+    $("view").innerHTML = `<form class="sheet" id="play">${head(round)}
+      <ol class="qs">${questions.map((q, i) => `<li><span class="num">${q.n}.</span>
+        <p class="clue">${esc(q.clue)}</p>
+        <input type="text" name="a${i}" autocomplete="off" autocapitalize="words" aria-label="Answer ${q.n}"></li>`).join("")}</ol>
+      <div class="bar"><button class="btn primary" type="submit">Submit my answers</button>
+      <span class="msg" id="msg">The answers stay hidden until you submit.</span></div></form>`;
+    $("play").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const answers = questions.map((_, i) => e.target[`a${i}`].value.trim());
+      const blank = answers.filter((a) => !a).length;
+      if (!confirm(blank ? `${blank} left blank. Submit anyway? You'll see the answers next.` : "Submit? You'll see the answers next.")) return;
+      e.target.querySelector("button").disabled = true;
+      $("msg").textContent = "Grading…";
+      try { await api(`/api/admin/trivia/rounds/${round.id}/play`, { answers }); await loadList(); }
+      catch (err) { $("msg").textContent = err.message; e.target.querySelector("button").disabled = false; }
+    });
+  }
+
+  // ---------- review ----------
+  function renderReview() {
+    const { round, questions, play } = data;
+    const editable = ["draft", "scheduled"].includes(round.status);
+    const result = (n) => play.results.find((r) => r.n === n) || {};
+    const sheet = questions.filter((q) => !q.spare);
+    const spares = questions.filter((q) => q.spare);
+
+    const card = (q, i) => {
+      const r = result(q.n);
+      const mine = q.spare ? "" : `<div class="mine">Your answer: <b>${esc(play.answers[i] || "(blank)")}</b>
+          <span class="${r.correct ? "ok" : "no"}">${r.correct ? "✓ right" : "✗ wrong"}</span>
+          ${r.note ? `<span class="meta">· ${esc(r.note)}</span>` : ""}
+          <button class="btn" type="button" data-act="override" data-n="${q.n}" data-c="${!r.correct}">Mark ${r.correct ? "wrong" : "right"}</button></div>`;
+      return `<li data-n="${q.n}"><span class="num">${q.n}.${q.spare ? " spare" : ""} · difficulty ${esc(q.difficulty ?? "?")}</span>
+        <label class="f">Clue</label><textarea name="clue" ${editable ? "" : "readonly"}>${esc(q.clue)}</textarea>
+        <label class="f">Answer</label><input type="text" name="answer" value="${esc(q.answer)}" ${editable ? "" : "readonly"}>
+        <label class="f">Also accept (separate with |)</label><input type="text" name="accepted" value="${esc(q.accepted.join(" | "))}" ${editable ? "" : "readonly"}>
+        ${mine}
+        <p class="meta">Source: ${esc(q.source_note || "–")} · Check: ${esc(q.check_note || "–")}</p>
+        ${editable ? `<div class="row"><button class="btn" type="button" data-act="save" data-n="${q.n}">Save</button>
+          ${q.spare ? "" : `<select data-swap="${q.n}" aria-label="Spare to swap in">${spares.map((s) => `<option value="${s.n}">spare ${s.n}</option>`).join("")}</select>
+          <button class="btn" type="button" data-act="swap" data-n="${q.n}">Swap in spare</button>`}
+          <span class="msg" data-msg="${q.n}"></span></div>` : ""}</li>`;
+    };
+
+    const actions = {
+      draft: `<button class="btn primary" data-act="status" data-s="scheduled">Approve for ${esc(weekLabel(round.week_of))}</button>
+              <button class="btn warn" data-act="status" data-s="rejected">Reject</button>`,
+      scheduled: `<button class="btn" data-act="status" data-s="draft">Back to draft</button>`,
+      rejected: `<button class="btn" data-act="status" data-s="draft">Restore as draft</button>`,
+    }[round.status] || "";
+
+    $("view").innerHTML = `<div class="sheet">${head(round)}
+      <div class="bar"><span class="score">${play.score}/10</span><span class="summary">your blind score</span>
+        <button class="btn" data-act="regrade">Regrade my answers</button>${actions}</div>
+      <p class="msg" id="msg"></p>
+      ${round.check_summary ? `<p class="summary">Fact-check: ${esc(round.check_summary)}</p>` : ""}
+      <ol class="qs">${sheet.map(card).join("")}</ol>
+      <h2>Spares</h2><ol class="qs">${spares.map(card).join("")}</ol></div>`;
+  }
+
+  $("rounds").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-id]"); if (!b) return;
+    current = b.dataset.id;
+    for (const x of $("rounds").children) x.setAttribute("aria-pressed", String(x === b));
+    loadRound();
+  });
+
+  $("view").addEventListener("click", async (e) => {
+    const b = e.target.closest("button[data-act]"); if (!b || data?.mode !== "review") return;
+    const id = data.round.id, n = Number(b.dataset.n);
+    const say = (t) => { const m = n ? document.querySelector(`[data-msg="${n}"]`) : null; (m || $("msg")).textContent = t; };
+    b.disabled = true;
+    try {
+      if (b.dataset.act === "save") {
+        const li = b.closest("li");
+        await api(`/api/admin/trivia/rounds/${id}/questions/${n}`, {
+          clue: li.querySelector("[name=clue]").value, answer: li.querySelector("[name=answer]").value,
+          accepted: li.querySelector("[name=accepted]").value.split("|").map((s) => s.trim()).filter(Boolean),
+        });
+        say("Saved.");
+        b.disabled = false;
+        return;
+      }
+      if (b.dataset.act === "swap") {
+        const spare = Number(document.querySelector(`[data-swap="${n}"]`).value);
+        if (!confirm(`Swap question ${n} with spare ${spare}?`)) { b.disabled = false; return; }
+        await api(`/api/admin/trivia/rounds/${id}/swap`, { n, spare });
+      }
+      if (b.dataset.act === "override") await api(`/api/admin/trivia/rounds/${id}/override`, { n, correct: b.dataset.c === "true" });
+      if (b.dataset.act === "regrade") { say("Regrading…"); await api(`/api/admin/trivia/rounds/${id}/regrade`, {}); }
+      if (b.dataset.act === "status") {
+        const s = b.dataset.s;
+        if (s === "rejected" && !confirm("Reject this round? You can restore it later.")) { b.disabled = false; return; }
+        await api(`/api/admin/trivia/rounds/${id}/status`, { status: s });
+      }
+      await loadList();
+    } catch (err) { say(err.message); b.disabled = false; }
+  });
+
+  $("publish").addEventListener("click", async () => {
+    if (!confirm("Make the approved round for this week live now? Last week's round moves to the archive.")) return;
+    try {
+      const r = await api("/api/admin/trivia/publish", {});
+      $("pubmsg").textContent = r.published ? `Week of ${weekLabel(r.published)} is live.` : "No approved round is due yet.";
+      loadList();
+    } catch (e) { $("pubmsg").textContent = e.message; }
+  });
+
+  loadList();
+})();
+</script>
+</body>
+</html>

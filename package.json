@@ -1,0 +1,17 @@
+{
+  "name": "weekly-trivia",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:local": "wrangler d1 migrations apply weekly-trivia --local",
+    "db:remote": "wrangler d1 migrations apply weekly-trivia --remote"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.10.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.164.0"
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env*
+.DS_Store
+# Draft files hold answers; the loader deletes them, but never commit one.
+trivia-drafts/
+drafting/answers-to-avoid.jsonl
