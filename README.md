@@ -66,7 +66,7 @@ Then open `/admin/trivia/`, play it blind, approve it, and press "Publish now" (
 2. **Turnstile:** create a widget in the Cloudflare dashboard for your domain. Put the site key in `TURNSTILE_SITE_KEY` in `wrangler.jsonc`, and the secret in a Worker secret: `npx wrangler secret put TURNSTILE_SECRET`.
 3. **Secrets:** `npx wrangler secret put ANTHROPIC_API_KEY` and `npx wrangler secret put VISITOR_SALT` (any long random string).
 4. **Admin:** in Cloudflare Zero Trust, add an Access application for `your-domain/admin` (and `/api/admin`) that allows only your email. Put the team domain (`<team>.cloudflareaccess.com`) in `ACCESS_TEAM_DOMAIN` and the application's audience tag in `ACCESS_AUD`.
-5. **Settings:** set `HOST_NAME` and `TIMEZONE`, and adjust the two cron times so one lands just after midnight Monday in your time zone.
+5. **Settings:** set `HOST_NAME` and `TIMEZONE`, and adjust the cron hours (and day, east of UTC) so a run lands just after midnight Monday in your time zone. Use day names such as `MON`: Cloudflare counts `1` as Sunday.
 6. `npm run deploy`, and add a custom domain or route if you want one.
 
 ## Drafting rounds every week

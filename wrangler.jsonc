@@ -31,8 +31,9 @@
   },
   // Monday 05:05 and 06:05 UTC. With TIMEZONE = America/Chicago one of them is 12:05 a.m.
   // local time; the Worker acts only once Monday has started there, so the other is a no-op.
-  // Adjust both for your time zone.
-  "triggers": { "crons": ["5 5 * * 1", "5 6 * * 1"] },
+  // Adjust the hours for your time zone. Use day names: Cloudflare counts 1 as Sunday, not Monday.
+  // East of UTC, midnight Monday local time falls on SUN in UTC.
+  "triggers": { "crons": ["5 5,6 * * MON"] },
   "d1_databases": [
     {
       "binding": "DB",
